@@ -1,7 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <queries><package android:name="tv.danmaku.bili" /></queries>
     <application android:label="绊代酱总结" android:icon="@drawable/ic_bindai" android:theme="@style/AppTheme" android:allowBackup="false" android:usesCleartextTraffic="false" android:supportsRtl="true">
-        <provider android:name=".SharedLibraryProvider" android:authorities="io.github.alervery.bindai.library" android:exported="false" android:grantUriPermissions="false" />
+        <provider android:name=".SharedLibraryProvider" android:authorities="io.github.alervery.bindai.library" android:exported="true" android:grantUriPermissions="false" />
         <activity android:name=".AliQuotaActivity" android:exported="false" android:resizeableActivity="true" />
         <activity android:name=".LoginActivity" android:exported="false" android:resizeableActivity="true" />
         <activity android:name=".MainActivity" android:exported="true" android:resizeableActivity="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode" android:windowSoftInputMode="adjustResize">

@@ -120,4 +120,19 @@ final class Store {
     }
     synchronized JSONObject draft() throws Exception {File file=new File(directory,"draft.tmp");return file.exists()?new JSONObject(read(file)):new JSONObject();}
     synchronized void draft(JSONObject data) throws Exception {write(new File(directory,"draft.tmp"),data.toString());notifyChanged();}
+
+    synchronized JSONObject sharedRead(String value) throws Exception {
+        String name=id(value);return note(name).isFile()?LocalLibraryTransfer.entry(load(name)):null;
+    }
+    synchronized boolean sharedPut(JSONObject input) throws Exception {
+        JSONObject value=LocalLibraryTransfer.entry(input);String name=id(value.getJSONObject("study").getString("id"));JSONObject previous=sharedRead(name);
+        if(LocalLibraryTransfer.hash(previous).equals(LocalLibraryTransfer.hash(value)))return false;
+        JSONObject study=value.getJSONObject("study");long next=previous==null?1:revision(existing(name))+1;study.put(REVISION,next);
+        File original=new File(directory,name+".txt"),chatFile=new File(directory,name+".chat.json");
+        String oldText=original.exists()?read(original):null,oldChat=chatFile.exists()?read(chatFile):null;
+        try {write(original,value.getString("transcript"));write(chatFile,value.getJSONArray("chat").toString());write(note(name),study.toString());}
+        catch(Exception failure){try{if(oldText==null){if(original.exists()&&!original.delete())throw new java.io.IOException("Rollback failed");}else write(original,oldText);if(oldChat==null){if(chatFile.exists()&&!chatFile.delete())throw new java.io.IOException("Rollback failed");}else write(chatFile,oldChat);}catch(Exception rollback){failure.addSuppressed(rollback);}throw failure;}
+        notifyChanged();
+        return true;
+    }
 }

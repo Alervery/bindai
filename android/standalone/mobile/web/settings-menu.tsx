@@ -1,10 +1,10 @@
 import { CharacterImage, useAppearanceSummary } from '../../../../mobile-src/shared/appearance'
-import { Brain, Captions, SlidersHorizontal, Sun, Info, ChevronRight, ExternalLink } from 'lucide-react'
+import { Brain, Captions, SlidersHorizontal, Sun, Info, Link2, ChevronRight, ExternalLink } from 'lucide-react'
 import { useState } from 'react'
 import { call, type Settings } from './bridge'
 import type { CloudAsrSettings } from './cloud-asr'
 
-export type SettingsSection = 'home' | 'ai' | 'source' | 'summary' | 'appearance' | 'about'
+export type SettingsSection = 'home' | 'ai' | 'source' | 'summary' | 'appearance' | 'sharing' | 'about'
 export type AppInfo = { versionName: string; versionCode: number }
 export const settingsTitles: Record<SettingsSection, string> = {
   home: '设置',
@@ -12,6 +12,7 @@ export const settingsTitles: Record<SettingsSection, string> = {
   source: '字幕与转写',
   summary: '总结偏好',
   appearance: '外观',
+  sharing: '同机学习库共享',
   about: '关于',
 }
 
@@ -54,6 +55,7 @@ export function SettingsHome({
       entries: [
         { id: 'summary', icon: SlidersHorizontal, detail: '总结模板 · 总结后优先展示', status: template },
         { id: 'appearance', icon: Sun, detail: '阅读主题与绊代酱皮肤', status: appearanceStatus },
+        { id: 'sharing', icon: Link2, detail: '同一手机的学习资料互通 · 默认关闭', status: '查看与管理' },
       ],
     },
     {

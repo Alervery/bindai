@@ -2446,7 +2446,7 @@ function App() {
           </main>
       ) : !study ? (
         <main className="m-embedded-empty">
-          <CharacterImage src="bindai-character.png" alt="绊代酱" />
+          <div className="m-embedded-portrait"><CharacterImage src="bindai-character.png" alt="绊代酱头肩头像" /></div>
           <h1>{embeddedVideo?.title || '准备好，一起看懂这段视频'}</h1>
           <p role="status">{busy ? status : status || '点击总结，为当前视频生成完整解读。'}</p>
           {!settings.hasKey && <button className="m-primary" onClick={openSettings}>配置模型接口</button>}

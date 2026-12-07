@@ -4,12 +4,15 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {themeMode,skinMode,resolvedDark,skinAsset} from '../extension/appearance.js';
 
-test('old explicit themes survive; auto and missing themes follow the system',()=>{
-  for(const mode of ['auto','system',null,undefined,'unknown']){
-    assert.equal(themeMode(mode),'system');
-    assert.equal(resolvedDark(mode,true),true);
+test('fresh and legacy defaults are light; explicit dark and system selections survive',()=>{
+  for(const mode of ['auto',null,undefined,'unknown']){
+    assert.equal(themeMode(mode),'light');
+    assert.equal(resolvedDark(mode,true),false);
     assert.equal(resolvedDark(mode,false),false);
   }
+  assert.equal(themeMode('system'),'system');
+  assert.equal(resolvedDark('system',true),true);
+  assert.equal(resolvedDark('system',false),false);
   assert.equal(resolvedDark('light',true),false);
   assert.equal(resolvedDark('dark',false),true);
 });

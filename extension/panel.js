@@ -252,7 +252,8 @@ function renderLibrary(){
 function renderEmpty(){
   const empty=node("section","empty");
   const character=node("img");character.src=state?.preferences?.skin==='catgirl'?skinAsset("mobile/bindai-character.png",'catgirl'):"assets/bindai-character.webp";character.alt="";
-  empty.append(character,node("h2","",route?"先看懂，再决定看哪里":"打开一段视频"));
+  const portrait=node("div","empty-portrait");portrait.append(character);
+  empty.append(portrait,node("h2","",route?"先看懂，再决定看哪里":"打开一段视频"));
   empty.append(node("p","",route
     ? "可以直接读取字幕，也可以导入你自己的字幕文件。"
     : "打开 B 站或 YouTube 的视频播放页，绊代酱会跟随当前视频。"));
@@ -262,7 +263,8 @@ function paint(){
   const cfg=state?.preferences;
   document.querySelector('.avatar').src=cfg?.skin==='catgirl'?'mobile/bindai-icon-catgirl.png':'assets/icon-48.png';
   if(cfg?.theme==="dark"||cfg?.theme==="light")document.documentElement.dataset.theme=cfg.theme;
-  else delete document.documentElement.dataset.theme;
+  else if(cfg?.theme==="system")delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme="light";
   $("library").setAttribute("aria-pressed",String(showLibrary));
   renderHeader();paintTabs();paintStatus();
   const record=state?.record;

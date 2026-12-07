@@ -23,25 +23,26 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.json.JSONObject;
 
-/** Private in-app storage endpoint; not exported by the public edition. */
+/** Optional same-device record exchange, protected by explicit runtime authorization. */
 public final class SharedLibraryProvider extends ContentProvider {
     private final ExecutorService exchanges=Executors.newFixedThreadPool(2);
     private Store store;
     @Override public boolean onCreate(){store=Store.get(getContext());return true;}
-    private void authenticate(){if(Binder.getCallingUid()!=Process.myUid())throw new SecurityException("公开版学习库仅允许应用自身访问");}
+    private void authenticate(){LocalSharing.authenticate(getContext(),Binder.getCallingUid());}
     private UnsupportedOperationException unsupported(){authenticate();return new UnsupportedOperationException("仅支持学习库 exchange 调用");}
     @Override public Bundle call(String method,String arg,Bundle extras) {
         authenticate();if(!"exchange".equals(method))throw new UnsupportedOperationException("仅支持学习库 exchange 调用");
         ParcelFileDescriptor[] pair=null;
         try {
-            pair=ParcelFileDescriptor.createReliableSocketPair();final ParcelFileDescriptor worker=pair[1];
-            exchanges.execute(()->serve(worker));Bundle result=new Bundle();result.putParcelable("fd",pair[0]);return result;
+            pair=ParcelFileDescriptor.createReliableSocketPair();final ParcelFileDescriptor worker=pair[1];final int caller=Binder.getCallingUid();
+            exchanges.execute(()->serve(worker,caller));Bundle result=new Bundle();result.putParcelable("fd",pair[0]);return result;
         }catch(Exception failure){if(pair!=null)for(ParcelFileDescriptor fd:pair)try{fd.close();}catch(Exception ignored){}throw new IllegalStateException("学习库连接失败，请重试");}
     }
-    private void serve(ParcelFileDescriptor socket) {
+    private void serve(ParcelFileDescriptor socket,int caller) {
         try(ParcelFileDescriptor.AutoCloseInputStream input=new ParcelFileDescriptor.AutoCloseInputStream(socket);ParcelFileDescriptor.AutoCloseOutputStream output=new ParcelFileDescriptor.AutoCloseOutputStream(socket)){
             JSONObject response;
-            try{response=SharedLibraryProtocol.exchange(store,SharedLibraryProtocol.readFrame(input));}
+            try{JSONObject request=SharedLibraryProtocol.readFrame(input);synchronized(LocalSharing.class){LocalSharing.authenticate(getContext(),caller);if(caller!=Process.myUid()&&!LocalSharing.recordOnlyMethod(request.optString("method")))throw new SecurityException("共享接口仅允许学习记录交换");response=SharedLibraryProtocol.exchange(store,request);}}
+            catch(SecurityException denied){response=SharedLibraryProtocol.error("DENIED","同机共享未开启或已撤销授权");}
             catch(Exception invalid){response=SharedLibraryProtocol.error("BAD_REQUEST","学习库请求格式不正确");}
             try{SharedLibraryProtocol.writeFrame(output,response);}
             catch(Exception failed){SharedLibraryProtocol.writeFrame(output,SharedLibraryProtocol.error("READ_WRITE_FAILED","学习库响应过大或连接已关闭"));}

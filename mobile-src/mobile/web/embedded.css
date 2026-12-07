@@ -39,7 +39,8 @@
 .mobile-shell .m-sheet-body { padding-bottom: 24px; }
 .mobile-shell .m-toast { bottom: 16px; }
 .m-embedded-empty { flex: 1; min-height: 0; overflow: auto; padding: 24px 20px; text-align: center; display: flex; align-items: center; flex-direction: column; justify-content: center; gap: 8px; }
-.m-embedded-empty > img { height: clamp(80px, 24vh, 180px); width: auto; max-width: 70%; object-fit: contain; }
+.m-embedded-portrait { position: relative; flex: 0 0 auto; width: clamp(132px, 44vw, 208px); aspect-ratio: 1; overflow: hidden; border-radius: 28px; }
+.m-embedded-portrait > img { position: absolute; top: 0; left: 50%; width: 250%; max-width: none; height: auto; transform: translateX(-50%); }
 .m-embedded-empty h1 { font-size: 17px; line-height: 1.5; font-weight: 600; margin: 4px 0; max-width: 600px; }
 .m-embedded-empty > p { margin: 0 0 8px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .m-embedded-empty > .m-error { color: #ca3559; max-width: 600px; }
@@ -65,6 +66,6 @@
 .mobile-shell .m-embedded-header button[aria-pressed='true'] { color: var(--blue); }
 @media (max-height: 450px) {
   .m-embedded-empty { justify-content: flex-start; padding-top: 14px; }
-  .m-embedded-empty > img { height: 70px; }
+  .m-embedded-portrait { width: 104px; }
   .m-embedded-header.m-header { height: 42px; min-height: 42px; flex-basis: 42px; }
 }

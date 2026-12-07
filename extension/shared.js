@@ -5,7 +5,7 @@
   const LIMIT_CUES = 24000;
   const defaults = Object.freeze({
     engine: "auto", protocol: "chat", baseUrl: "", model: "",
-    apiKey: "", extraPrompt: "", theme: "auto", skin: "catgirl",
+    apiKey: "", extraPrompt: "", theme: "light", skin: "catgirl",
     sendReasoning: true, effort: "low", maxOutputTokens: 0,
     asrProvider: "custom", asrEnabled: true, asrBaseUrl: "", asrModel: "whisper-1", asrKey: ""
   });

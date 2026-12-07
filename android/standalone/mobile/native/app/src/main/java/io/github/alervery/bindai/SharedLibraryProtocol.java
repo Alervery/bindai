@@ -1,6 +1,7 @@
 package io.github.alervery.bindai;
 
 import org.json.JSONObject;
+import org.json.JSONArray;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.InputStream;
@@ -40,6 +41,8 @@ final class SharedLibraryProtocol {
             JSONObject result;
             // Include the result lists in the same transaction as its write/revision.
             synchronized(store){switch(method){
+                case "sharingIndex":JSONArray index=new JSONArray();for(boolean trash:new boolean[]{false,true}){JSONArray rows=store.list(trash);for(int i=0;i<rows.length();i++){String recordId=rows.getJSONObject(i).getString("id");index.put(new JSONObject().put("id",recordId).put("hash",LocalLibraryTransfer.hash(store.sharedRead(recordId))));}}result=new JSONObject().put("records",index);break;
+                case "reconcileRecord":String recordId=args.getString("id");JSONObject local=args.optJSONObject("entry");if(local!=null&&!recordId.equals(local.getJSONObject("study").getString("id")))throw new Store.Failure("BAD_REQUEST","共享记录编号不一致");JSONObject decision=LocalLibraryTransfer.reconcile(local,store.sharedRead(recordId),args.optString("baseHash"),args.getString("peer"));JSONArray entries=decision.getJSONArray("entries");for(int i=0;i<entries.length();i++){JSONObject entry=entries.getJSONObject(i);String incomingId=entry.getJSONObject("study").getString("id");JSONObject existing=store.sharedRead(incomingId);if(!incomingId.equals(recordId)&&existing!=null&&!LocalLibraryTransfer.hash(existing).equals(LocalLibraryTransfer.hash(entry)))throw new Store.Failure("CONFLICT","冲突副本已变化，原资料已保留");store.sharedPut(entry);}result=decision;break;
                 case "init":result=new JSONObject().put("records",store.list()).put("trash",store.list(true)).put("draft",store.draft());break;
                 case "load":result=store.load(args.getString("id"));break;
                 case "save":long saved=store.save(args.getJSONObject("study"),args.has("transcript")?args.getString("transcript"):null,expected(args),true,args.optBoolean("overwrite"));result=new JSONObject().put("records",store.list()).put("trash",store.list(true)).put("revision",saved);break;

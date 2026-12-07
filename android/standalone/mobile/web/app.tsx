@@ -1,4 +1,5 @@
 import { AppearanceProvider, useAppearance, CharacterImage, AppearanceSettings } from '../../../../mobile-src/shared/appearance'
+import { LocalSharingSettings } from './local-sharing'
 import { ModelPresetPicker, geminiPreset, gptEfforts, type ReasoningEffort } from './model-presets'
 import { SummaryTemplateEditor } from './summary-template-editor'
 import { SourcePlayer } from './source-player'
@@ -3555,6 +3556,7 @@ function App() {
                     <CloudAsrPanel key={cloudAsr.provider + cloudAsr.model} saved={cloudAsr} onSaved={setCloudAsr} />
                   </fieldset>
                   <section className="m-settings-page" hidden={settingsSection !== 'appearance'}><AppearanceSettings /></section>
+                  {settingsSection === 'sharing' && <LocalSharingSettings />}
                   {settingsSection === 'about' && (
                     <AboutApp
                       info={appInfo}

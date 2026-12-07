@@ -2,7 +2,7 @@ export const THEME_KEY = "mobile-theme";
 export const SKIN_KEY = "mobile-skin";
 export const APPEARANCE_EVENT = "bindai-appearance-change";
 export function themeMode(value) {
-  return value === "light" || value === "dark" ? value : "system";
+  return value === "dark" || value === "system" ? value : "light";
 }
 export function skinMode(value) { return value === "original" ? "original" : "catgirl"; }
 export function resolvedDark(theme, systemDark) {

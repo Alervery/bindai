@@ -6,8 +6,8 @@
   <p>
     <a href="#从源码构建"><img src="https://img.shields.io/badge/Node-24_tested-339933?logo=nodedotjs&amp;logoColor=white" alt="使用 Node 24 构建验证" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="GPL-3.0 许可证" /></a>
-    <a href="https://github.com/Alervery/bindai/releases/latest"><img src="https://img.shields.io/badge/Edge-1.5.1-0078D7" alt="Edge 1.5.1" /></a>
-    <a href="https://github.com/Alervery/bindai/releases/latest"><img src="https://img.shields.io/badge/Android-1.1.1-3DDC84?logo=android&amp;logoColor=white" alt="Android 1.1.1" /></a>
+    <a href="https://github.com/Alervery/bindai/releases/latest"><img src="https://img.shields.io/badge/Edge-1.5.2-0078D7" alt="Edge 1.5.2" /></a>
+    <a href="https://github.com/Alervery/bindai/releases/latest"><img src="https://img.shields.io/badge/Android-1.1.2-3DDC84?logo=android&amp;logoColor=white" alt="Android 1.1.2" /></a>
     <a href="#数据与隐私"><img src="https://img.shields.io/badge/storage-local_only-5B7893" alt="仅本地存储" /></a>
   </p>
   <p><a href="https://github.com/Alervery/bindai/releases/latest">下载 Edge 扩展与 Android App</a> · <a href="#第一次使用">第一次使用</a> · <a href="#支持范围">支持范围</a> · <a href="docs/embedded-showcase.md">嵌入版展示</a></p>
@@ -30,8 +30,8 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| `Bindai-Edge-1.5.1.zip` | Edge / Chrome，解压后加载其中的 `extension` 目录 |
-| `Bindai-Android-1.1.1.apk` | Android 8.0 及以上的独立 App |
+| `Bindai-Edge-1.5.2.zip` | Edge / Chrome，解压后加载其中的 `extension` 目录 |
+| `Bindai-Android-1.1.2.apk` | Android 8.0 及以上的独立 App |
 | `SHA256SUMS.txt` | 发布文件的完整性校验值 |
 | GitHub 自动生成的 Source code | 与该发布版本对应的 GPL 源码 |
 
@@ -61,6 +61,12 @@
 5. 学习结果保存在本机学习库，可打开、收藏、管理和导出。断网仍可阅读已保存的资料；新的 AI 总结与问答需要网络。
 
 **升级**：下载同一公开发布证书签名的新版 APK，直接覆盖安装即可。不要卸载旧版再安装；应用数据不会随发布包提供。
+
+### 可选：同一台手机上的学习库共享
+
+默认关闭。在独立版「设置 → 同机学习库共享」打开开关，再确认允许已安装的兼容 B 站整合版访问。返回嵌入版并重新打开学习库，两端会交换总结、原文、问答、收藏和回收站。两个 App 都保留本地副本；连接暂不可用时继续本地保存，下次连接再交换。两边同时修改同一记录时保留冲突副本。
+
+关闭开关后，两端各自保存，不再自动交换已有记录。模型密钥、账号和输入草稿分别保留。该功能使用 Android 本机通道，不经过互联网，也不提供跨手机或电脑同步。整合版更换签名后需要重新确认授权。协议与开发说明见 [同机共享说明](docs/local-sharing.md)。公开仓库不提供宿主 APK，嵌入实现仍由用户的 Agent 在获授权的项目中完成。
 
 ### 可选：使用自己的本机 Codex
 
@@ -92,7 +98,8 @@
 | 文本转写稿 | 支持导入 | 支持导入 | 可用文本、SRT、VTT；不会为无时间信息的原文编造准确时间点 |
 | 所选音频 / 视频文件 | 可通过文件转写入口补充原文 | 暂不提供本地媒体文件转写入口 | 格式、时长、大小和费用取决于转写服务；安卓云转写针对支持的视频链接 |
 | 摘要、章节、问答及学习卡片 | 支持 | 支持 | 需要可用模型与足够原文；结果需自行核对 |
-| 浅色 / 夜间 / 跟随系统、猫娘皮肤 | 支持 | 支持 | 新安装默认勾选猫娘版；关闭后记住选择，原版素材保留 |
+| 浅色 / 夜间 / 跟随系统、猫娘皮肤 | 支持 | 支持 | 新安装默认浅色模式并勾选猫娘版；手动选择会记住，原版素材保留 |
+| 同机学习库共享 | 不适用 | 可选，默认关闭 | 仅与同一手机上获用户授权、兼容协议的整合版交换学习资料 |
 | B 站宿主内嵌界面 | 展示 | 展示 | 不在公开发行包内，见实现思路 |
 | 任意网站、抖音、小红书、直播或受保护内容 | 不承诺支持 | 不承诺支持 | 不继承上游商业产品的完整平台列表，不绕过付费或播放权限 |
 
@@ -100,7 +107,8 @@
 
 - 无预置作者密钥、账户、配对码或私人学习库地址；新用户自行配置。
 - 公开版目前仅在本机保存学习记录。Edge 与 Android 各自保存，不会自动跨设备同步。
-- 当前没有面向公开用户的同步服务器、配对入口、后台同步任务或模型配置同步。作者自己的个人云不属于公开服务。
+- 不提供跨设备学习库同步服务器、网络配对或模型配置同步。作者自己的个人云不属于公开服务。
+- Android 提供可选的同机学习库共享，默认关闭；开启后只与用户确认过的整合版交换学习资料，两端都保留本地副本，冲突保留副本。关闭后停止交换，已保存资料保留。
 - 支持手动导出学习资料；导出是文件备份与分享，不等于双向同步。重新导入或同步协议的兼容能力以实际入口为准。
 - 公开版本与个人维护版本独立，安装本项目不会修改其他客户端的同步设置。
 - 发布 ZIP / APK 是程序文件，不包含浏览器存储、Android 私有目录、学习库数据库、聊天记录或迁移备份。

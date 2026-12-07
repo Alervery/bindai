@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>绊代酱 · 视频总结</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <div class="shell" id="app">
+    <header class="mast">
+      <img class="avatar" src="assets/icon-48.png" alt="">
+      <div class="mast-name"><strong>绊代酱</strong><span>视频总结</span></div>
+      <button class="icon-button" id="library" type="button" title="本机记录" aria-label="本机记录" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h12a2 2 0 0 1 2 2v13H6a2 2 0 0 1-2-2V5zm0 12a2 2 0 0 1 2-2h12M8 9h6m-6 3h4"/></svg></button>
+      <button class="icon-button" id="settings" type="button" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14M9 4v4m6 2v4m-5 2v4"/></svg></button>
+    </header>
+    <section class="context" id="context" aria-label="当前视频" hidden></section>
+    <nav class="tabs" id="tabs" aria-label="学习内容" role="tablist" hidden></nav>
+    <div class="live" id="live" role="status" aria-live="polite" hidden></div>
+    <main class="workspace" id="workspace" tabindex="-1"></main>
+    <footer class="compose" id="compose" hidden>
+      <form id="ask-form">
+        <label for="ask">问这段视频</label>
+        <div class="compose-row"><textarea id="ask" rows="1" maxlength="1800" placeholder="根据视频原文提问…"></textarea><button class="primary send" id="send" type="submit" aria-label="发送问题"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18V6m-5 5 5-5 5 5"/></svg></button></div>
+      </form>
+    </footer>
+  </div>
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <div class="dialog-head"><div><p class="eyebrow">补充视频原文</p><h2 id="import-title">导入字幕或转写</h2></div><button id="close-import" class="icon-button" type="button" aria-label="关闭导入"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="dialog-body">
+      <label class="field">选择字幕文件 <small>SRT、VTT 或 TXT</small><input id="caption-file" type="file" accept=".srt,.vtt,.txt,text/plain,text/vtt"></label>
+      <label class="field">或粘贴字幕 <small>保留时间点即可跳转</small><textarea id="caption-text" rows="5" placeholder="[00:12] 第一段字幕…"></textarea></label>
+      <button class="primary" id="use-captions" type="button">用这份字幕总结</button>
+      <div class="separator"></div>
+      <label class="field">选择已有的音频文件 <small>最多 25 MB</small><input id="audio-file" type="file" accept=".mp3,.m4a,.mp4,.wav,.webm,.ogg,.flac,audio/*"></label>
+      <p class="note">只有点「转写并总结」时，文件才会发往你设置的转写服务。</p>
+      <button id="use-audio" class="secondary" type="button">转写并总结</button>
+      <p class="dialog-status" id="import-status" role="status"></p>
+    </div>
+  </dialog>
+  <script src="shared.js"></script>
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

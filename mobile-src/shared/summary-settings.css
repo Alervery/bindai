@@ -1,0 +1,32 @@
+.m-header button.m-current-model {
+  display: inline-flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.m-current-model small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m-model-route-picker .m-form-buttons {
+  flex-wrap: wrap;
+}
+.m-model-route-picker .m-form-buttons button {
+  min-width: 9rem;
+  flex: 1 1 9rem;
+  overflow-wrap: anywhere;
+}
+.m-model-route-picker button[aria-pressed="true"] {
+  border-color: currentColor;
+  opacity: 1;
+}

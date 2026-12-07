@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>绊代酱 · 设置</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body class="options-page">
+  <main class="settings-page">
+    <header class="settings-header">
+      <img class="avatar" src="mobile/bindai-icon.png" data-bindai-avatar alt="">
+      <div><p class="eyebrow">绊代酱 · 浏览器扩展</p><h1>总结设置</h1></div>
+    </header>
+    <section class="settings-card" id="appearance-settings">
+      <div class="settings-title"><h2>外观设置</h2><span class="pill pink">主题与角色</span></div>
+      <label class="field">主题模式<select id="appearance-theme" aria-label="主题模式"><option value="system">跟随系统</option><option value="light">浅色模式</option><option value="dark">夜间模式</option></select></label>
+      <label class="toggle"><input type="checkbox" id="appearance-catgirl"><span>猫娘版绊代酱</span></label>
+      <div class="appearance-preview"><img id="appearance-preview" src="mobile/bindai-icon.png" alt="绊代酱皮肤预览"><p class="note">头像、立绘和学习库横幅一起切换。保留原版，随时可切回。主题与皮肤分别记住，选择后自动保存到此浏览器。</p></div>
+      <p id="appearance-status" class="dialog-status" role="status"></p>
+    </section>
+    <section class="settings-card" id="private-updates">
+      <div class="settings-title"><h2>版本更新</h2><span class="pill" id="update-version"></span></div>
+      <p class="note">从公开发布页下载新版，在原目录覆盖后重新加载。浏览器保存的模型设置和学习记录会保留。</p>
+      <button type="button" class="primary" id="update-now">打开下载页</button>
+      <p class="dialog-status" id="update-status" role="status"></p>
+    </section>
+    <section class="settings-card" id="model-routes">
+      <div class="settings-title"><h2>切换总结模型</h2></div>
+      <p class="note" id="active-model-route"></p>
+      <div class="settings-actions" id="model-route-buttons"></div>
+      <p class="dialog-status" id="model-route-status" role="status"></p>
+    </section>
+    <section class="settings-card" id="gemini-api">
+      <div class="settings-title"><h2>Google Gemini API</h2><span class="pill">4 个可总结</span></div>
+      <p class="note">使用 Google 官方接口。保存后可在「切换总结模型」选择 Gemini；不会把原来的 Codex 或其他模型改成默认。密钥仅保存在本浏览器。</p>
+      <form id="gemini-form">
+        <div class="fields">
+          <label class="field">Gemini 模型<select id="gemini-model" aria-label="Gemini 模型"></select></label>
+          <label class="field">Gemini 思考程度<select id="gemini-effort" aria-label="Gemini 思考程度"></select></label>
+        </div>
+        <p class="note">Gemini Decision 1 只做分类和选项判断，不支持总结或思考档位。</p>
+        <label class="field">Gemini API 密钥<input id="gemini-key" type="password" maxlength="4096" autocomplete="new-password"></label>
+        <button type="submit" class="primary" id="save-gemini" disabled>保存 Gemini 备用接口</button>
+        <p class="dialog-status" id="gemini-status" role="status"></p>
+      </form>
+    </section>
+    <form id="options-form">
+      <section class="settings-card" id="mobile-migration">
+        <div class="settings-title"><h2>导入手机版设置</h2><button type="button" class="secondary" id="check-bili-login">检查 B 站网页登录</button></div>
+        <p class="note">在本机解密迁移文件。导入模型和转写设置，不包含 B 站账号或登录状态。</p>
+        <div class="fields">
+          <label class="field">加密迁移文件<input id="mobile-file" type="file" accept=".bindai"></label>
+          <label class="field">迁移码<input id="mobile-code" type="password" autocomplete="off" maxlength="24"></label>
+        </div>
+        <button type="button" class="secondary" id="import-mobile">读取并填入设置</button>
+        <button type="button" class="secondary" id="import-model-profile">仅添加备用模型接口</button>
+        <p class="dialog-status" id="mobile-status" role="status"></p>
+        <p class="dialog-status" id="bili-login-status" role="status" hidden></p>
+      </section>
+      <section class="settings-card" id="model-api-settings">
+        <div class="settings-title"><h2>总结模型</h2><span class="pill">可选</span></div>
+        <p class="note">自动模式优先用已配置的模型；没有配置时，有官方总结就用官方总结，否则从字幕提取原话要点。可以按手机上绊代酱的设置填写。</p>
+        <div class="fields">
+          <label class="field">总结方式<select name="engine"><option value="auto">自动</option><option value="ai">自备模型</option><option value="local">只做本地字幕提要</option></select></label>
+          <label class="field">接口协议<select name="protocol"><option value="chat">Chat Completions（含 DeepSeek）</option><option value="responses">Responses</option><option value="anthropic">Anthropic Messages</option><option value="codex">本机 Codex（在弹窗选择模型和档位）</option></select></label>
+          <label class="field">服务地址<input name="baseUrl" type="url" maxlength="350" placeholder="https://api.deepseek.com"></label>
+          <label class="field">模型名称<input name="model" type="text" maxlength="180" placeholder="按服务商提供的模型名填写" autocomplete="off"></label>
+        </div>
+        <label class="field">模型 API 密钥<input name="apiKey" type="password" maxlength="4096" placeholder="本地保存，可在这里替换" autocomplete="new-password"></label>
+        <details>
+          <summary>模型推理设置</summary>
+          <label class="toggle"><input type="checkbox" name="sendReasoning"><span>发送推理参数（仅限支持的模型）</span></label>
+          <div class="fields">
+            <label class="field">推理档位<select name="effort"><option value="none">默认或关闭</option><option value="low">低</option><option value="medium">中</option><option value="high">高</option><option value="xhigh">更高 · xhigh</option><option value="max">最高 · max</option></select></label>
+            <label class="field">最大输出 Token（0 为默认）<input name="maxOutputTokens" type="number" min="0" max="1000000" step="1"></label>
+          </div>
+        </details>
+        <label class="field">补充总结偏好<textarea name="extraPrompt" rows="3" maxlength="1200" placeholder="例如：保留关键数字和作者的论据。"></textarea></label>
+      </section>
+      <section class="settings-card">
+        <div class="settings-title"><h2>语音转写</h2><span class="pill">可选</span></div>
+        <p class="note">启用百炼后，总结无字幕的 B 站视频时会自动读取当前分 P 音轨并送去转写。其他站点或转写服务可使用自己的音频文件。</p>
+        <label class="toggle"><input type="checkbox" name="asrEnabled"><span>启用无字幕转写</span></label>
+        <label class="field">转写协议<select name="asrProvider"><option value="custom">Whisper 兼容接口</option><option value="groq">Groq Whisper</option><option value="dashscope">阿里云百炼（DashScope）</option><option value="deepgram">Deepgram</option><option value="elevenlabs">ElevenLabs</option></select></label>
+        <div class="fields">
+          <label class="field">转写服务地址<input name="asrBaseUrl" type="url" maxlength="350" placeholder="https://服务商地址/v1"></label>
+          <label class="field">转写模型<input name="asrModel" type="text" maxlength="180" placeholder="whisper-1" autocomplete="off"></label>
+        </div>
+        <label class="field">转写 API 密钥<input name="asrKey" type="password" maxlength="4096" placeholder="仅用于转写服务" autocomplete="new-password"></label>
+      </section>
+      <div class="settings-actions"><button class="primary" id="save" type="submit">保存设置</button><p id="options-status" role="status"></p></div>
+    </form>
+    <section class="settings-card"><h2>数据与隐私</h2><p class="note">学习记录和模型设置保存在本机。公开版不连接作者的私人学习库，也不会同步模型密钥。可在总结窗中导出学习资料。</p></section>
+  </main>
+  <script type="module" src="update-options.js"></script><script type="module" src="options.js"></script>
+</body>
+</html>

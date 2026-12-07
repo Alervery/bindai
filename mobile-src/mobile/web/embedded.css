@@ -1,0 +1,70 @@
+/* The original Bindai palette, typography, reading components and motion remain.
+   Only the surrounding Bili host layout is different. */
+.m-embedded-header.m-header {
+  min-height: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  padding: 5px 10px;
+  gap: 7px;
+  border-bottom: 1px solid var(--border);
+}
+.mobile-shell .m-embedded-header.m-header .m-brand-avatar { width: 30px; height: 30px; border-radius: 10px; flex: 0 0 30px; object-fit: cover; }
+.mobile-shell .m-embedded-header.m-header .m-embedded-heading { min-width: 0; flex: 1; }
+.mobile-shell .m-embedded-header.m-header strong { display: block; font-size: 13px; line-height: 19px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mobile-shell .m-embedded-header.m-header small { display: block; font-size: 10px; line-height: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mobile-shell .m-embedded-header.m-header .m-current-model { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; min-height: 23px; padding: 0 4px; border-radius: 5px; background: var(--tint); }
+.m-current-model svg { flex: 0 0 12px; }
+.mobile-shell .m-embedded-header.m-header > button { display: flex; align-items: center; justify-content: center; min-height: 32px; min-width: 32px; height: 32px; width: 32px; flex: 0 0 32px; padding: 0; border-radius: 8px; background: var(--tint); }
+.mobile-shell .m-embedded-header.m-header { position: relative; z-index: 10; }
+.m-embedded-more { position: relative; flex: 0 0 32px; width: 32px; }
+.m-embedded-more > summary { display: flex; align-items: center; justify-content: center; height: 32px; min-height: 32px; padding: 0; border-radius: 8px; background: var(--tint); list-style: none; cursor: pointer; }
+.m-embedded-more > summary::-webkit-details-marker { display: none; }
+.m-embedded-menu { position: absolute; right: 0; top: 38px; width: 170px; display: grid; padding: 5px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); box-shadow: 0 10px 30px #162a4525; z-index: 30; }
+.m-embedded-menu > button { display: flex; align-items: center; gap: 8px; text-align: left; font-size: 13px; min-height: 38px; padding: 8px; border-radius: 8px; }
+.mobile-shell .m-workspace { flex: 1; min-height: 0; overflow: auto; display: block; padding: 0; grid-template-columns: 1fr; }
+.mobile-shell .m-reading { width: 100%; min-width: 0; min-height: 100%; display: flex; flex-direction: column; margin: 0; border: 0; border-radius: 0; padding: 0; }
+.mobile-shell .m-reader-heading { display: none; }
+.mobile-shell .m-segments { display: none; }
+.mobile-shell .m-reading > .m-tabs { flex: 0 0 auto; position: sticky; top: 0; z-index: 3; background: var(--surface); margin: 0; padding: 3px 8px; border-radius: 0; }
+.mobile-shell .m-tabs button { min-height: 38px; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+.mobile-shell .m-tabs button svg { width: 15px; height: 15px; }
+.mobile-shell .m-content { padding: 14px 16px 30px; min-height: 0; overflow: visible; flex: 1; }
+.mobile-shell .m-stream-main { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 0 16px 24px; border-radius: 0; }
+.mobile-shell .m-stream-toolbar { position: sticky; top: 0; z-index: 3; margin: 0 -16px; padding: 3px 8px; border-radius: 0; background: var(--surface); }
+.mobile-shell .m-stream-main h1 { font-size: 19px; line-height: 1.55; margin: 12px 0 8px; }
+.mobile-shell .m-stream-heading { margin-top: 9px; }
+.mobile-shell .m-stream-heading button { min-height: 32px; font-size: 12px; }
+.mobile-shell .m-sheet { max-height: 96%; width: min(100%, 780px); }
+.mobile-shell .m-sheet > header { padding: 14px 16px; }
+.mobile-shell .m-sheet-body { padding-bottom: 24px; }
+.mobile-shell .m-toast { bottom: 16px; }
+.m-embedded-empty { flex: 1; min-height: 0; overflow: auto; padding: 24px 20px; text-align: center; display: flex; align-items: center; flex-direction: column; justify-content: center; gap: 8px; }
+.m-embedded-empty > img { height: clamp(80px, 24vh, 180px); width: auto; max-width: 70%; object-fit: contain; }
+.m-embedded-empty h1 { font-size: 17px; line-height: 1.5; font-weight: 600; margin: 4px 0; max-width: 600px; }
+.m-embedded-empty > p { margin: 0 0 8px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.m-embedded-empty > .m-error { color: #ca3559; max-width: 600px; }
+.m-embedded-empty > .m-primary { padding: 9px 18px; min-height: 40px; }
+.m-embedded-generation-settings { border: 0; margin: 0 0 12px; padding: 0; min-width: 0; }
+.m-embedded-generation-settings label { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.m-embedded-generation-settings small { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.mobile-shell .m-markdown { overflow-wrap: anywhere; }
+.mobile-shell .learn-map { min-height: 320px; }
+.mobile-shell .m-library { flex: 1; min-height: 0; overflow: auto; display: block; padding: 12px; }
+.mobile-shell .m-library .m-library-banner { min-height: 140px; margin: 0 0 14px; padding: 20px; }
+.mobile-shell .m-library-banner h1 { font-size: 22px; }
+.mobile-shell .m-library-hinge { display: none; }
+.mobile-shell .m-library-list { min-width: 0; overflow: visible; padding: 0; }
+.m-library-heading, .m-record-navigation, .m-shared-draft { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.m-library-heading strong { font-size: 13px; }
+.m-library-heading button, .m-record-navigation button, .m-shared-draft button, .m-library-connection button { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 6px 9px; font-size: 12px; border-radius: 8px; background: var(--tint); }
+.m-record-navigation { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.m-shared-draft { padding: 10px; font-size: 12px; background: var(--tint); border-radius: 10px; }
+.m-shared-draft span { flex: 1; min-width: 120px; }
+.m-library-connection { margin: 0 0 12px; padding: 10px; font-size: 12px; border: 1px solid currentColor; border-radius: 8px; }
+.m-library-connection p { margin: 0 0 8px; }
+.mobile-shell .m-embedded-header button[aria-pressed='true'] { color: var(--blue); }
+@media (max-height: 450px) {
+  .m-embedded-empty { justify-content: flex-start; padding-top: 14px; }
+  .m-embedded-empty > img { height: 70px; }
+  .m-embedded-header.m-header { height: 42px; min-height: 42px; flex-basis: 42px; }
+}

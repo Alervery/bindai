@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>绊代酱 · 视频总结</title>
+<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="browser.css">
+</head>
+<body>
+<nav id="browser-tools" aria-label="浏览器总结窗">
+  <span id="browser-host-label">视频总结</span>
+  <button id="browser-window" type="button">独立窗</button>
+  <button id="browser-pin" type="button" aria-pressed="false" hidden>置顶</button>
+  <button id="browser-system-pin" type="button" hidden>悬浮置顶</button>
+  <button id="browser-options" type="button">扩展设置</button>
+</nav>
+<div id="root"></div>
+<p id="browser-error" role="status" hidden></p>
+<dialog id="browser-audio">
+  <h2>用已有音频补充原文</h2>
+  <p>仅把你选择的文件发往已配置的转写服务。</p>
+  <input id="browser-audio-file" type="file" accept=".mp3,.m4a,.mp4,.wav,.webm,.ogg,.flac,audio/*">
+  <p id="browser-audio-status" role="status"></p>
+  <button id="browser-audio-submit" type="button">转写所选文件</button>
+  <button id="browser-audio-cancel" type="button">取消</button>
+</dialog>
+<script type="module" src="../mobile-client.js"></script>
+</body>
+</html>

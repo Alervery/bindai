@@ -1,0 +1,13 @@
+{
+  "name": "bindai-android-ui",
+  "version": "1.1.1",
+  "private": true,
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "zod": "3.25.76",
+    "marked-react": "1.4.0",
+    "lucide-react": "0.577.0"
+  }
+}

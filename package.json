@@ -1,0 +1,21 @@
+{
+  "name": "bindai",
+  "version": "1.5.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/appearance.test.mjs test/bili-audio.test.mjs test/core.test.mjs test/gemini-api.test.mjs test/gpt-api.test.mjs test/model-budget.test.mjs test/provider-account.test.mjs && node test/public-startup.mjs",
+    "test:browser": "python -X utf8 test/public_local_browser.py",
+    "build": "node build.mjs",
+    "build:mobile": "node build-mobile.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "marked-react": "1.4.0",
+    "zod": "3.25.76",
+    "lucide-react": "0.577.0"
+  },
+  "license": "GPL-3.0-only"
+}

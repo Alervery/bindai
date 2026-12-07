@@ -1,0 +1,11 @@
+**/build/
+**/node_modules/
+**/.gradle/
+**/local.properties
+**/src/main/assets/web/
+**/__pycache__/
+*.apk
+*.idsig
+*.jks
+*.p12
+*.keystore

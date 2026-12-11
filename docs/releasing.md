@@ -1,3 +1,5 @@
+[English](releasing.en.md) | [简体中文](releasing.md)
+
 # 构建与发布边界
 
 公开发行包含 Edge 扩展、Android 独立 APK、校验文件，以及对应 tag 的源码。嵌入版只展示界面与实现思路。

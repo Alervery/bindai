@@ -1,3 +1,5 @@
+[English](local-sharing.en.md) | [简体中文](local-sharing.md)
+
 # 可选的同机学习库共享
 
 该功能通过 [Android ContentProvider](https://developer.android.com/guide/topics/providers/content-provider-basics) 在同一台手机交换学习资料，不经过网络同步服务器。新安装默认关闭。

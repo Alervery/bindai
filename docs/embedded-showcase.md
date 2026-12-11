@@ -1,3 +1,5 @@
+[English](embedded-showcase.en.md) | [简体中文](embedded-showcase.md)
+
 # 嵌入版：展示与实现思路
 
 ![嵌入版学习界面](images/embedded-catgirl.png)

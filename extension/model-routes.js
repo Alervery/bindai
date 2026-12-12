@@ -1,5 +1,5 @@
 import "./shared.js";
-import {archiveProfiles,modelProfile} from "./gpt-api.js";
+import {archiveProfiles,modelProfile,gptServiceTier} from "./gpt-api.js";
 import {DEFAULT_CODEX_MODEL} from "./codex-defaults.js";
 import {CODEX_BASE} from "./codex-local.js";
 import {GEMINI_API_BASE,GEMINI_API_MODELS,GEMINI_DECISION_HINT,RETIRED_GEMINI_HINT,geminiModel,isGeminiBase,isRetiredGemini} from "./gemini-api.js";
@@ -101,6 +101,6 @@ export function selectModelRoute(config,{kind,baseUrl,model}){
     else if(model!==selected.model)throw B.fail("settings","这个 Gemini 模型未配置。");
   }
   profile=validatedProvider(profile);
-  return {...config,...profile,engine:"auto",directProvider:profile,codexPreference:codex,
+  return {...config,...profile,gptServiceTier:gptServiceTier(profile),engine:"auto",directProvider:profile,codexPreference:codex,
     providerProfiles:archiveProfiles(config,profile)};
 }

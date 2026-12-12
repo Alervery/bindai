@@ -1,5 +1,5 @@
 import {modelTimeoutMs} from "./model-budget.js";
-import {gptEfforts} from "./gpt-api.js";
+import {gptEfforts,gptServiceTier} from "./gpt-api.js";
 import "./shared.js";
 import {invokeCodex} from "./codex-local.js";
 import {dashscopeTranscribe} from "./dashscope-asr.js";
@@ -41,6 +41,8 @@ export function modelRequest(config, system, user, stream=true) {
       body.reasoning_effort=config.effort;
     }
   }
+  const tier=gptServiceTier(config);
+  if(tier!=="default")body.service_tier=tier;
   if(protocol==="responses"&&config.sendReasoning&&["none","low","medium","high","xhigh","max"].includes(config.effort)){
     body.reasoning={effort:config.effort};
   }
@@ -119,7 +121,12 @@ export async function infer(config,system,user,signal,onDelta,stream=true) {
   try {
     const res=await fetch(req.url,{method:"POST",headers:req.headers,body:JSON.stringify(req.body),signal:combined,
       credentials:"omit",redirect:"error",cache:"no-store"});
-    if(!res.ok) throw fail("model","模型服务返回 HTTP "+res.status+"。请检查地址、密钥、模型与额度。");
+    if(!res.ok){
+      const hint=req.body.service_tier&&[400,403,422].includes(res.status)
+        ?"请确认模型和账户支持所选加速档位，或改用默认速度。"
+        :"请检查地址、密钥、模型与额度。";
+      throw fail("model","模型服务返回 HTTP "+res.status+"。"+hint);
+    }
     const streamed = res.headers.get("content-type")?.includes("text/event-stream") && res.body;
     const answer=streamed?await streamText(res,req.protocol,onDelta):extractModelText(await res.json(),req.protocol);
     if(!streamed&&answer)onDelta?.(answer);

@@ -1,6 +1,7 @@
 import { AppearanceProvider, useAppearance, CharacterImage, AppearanceSettings } from '../../shared/appearance'
 import { DEFAULT_CODEX_MODEL, defaultCodexEffort } from '../../../extension/codex-defaults.js'
 import { ModelPresetPicker, gptEfforts } from './model-presets'
+import { gptServiceTier, supportsGptFast, supportsGptUltrafast } from '../../../extension/gpt-api.js'
 import { geminiModel, isGeminiBase } from '../../../extension/gemini-api.js'
 import { SummaryTemplateEditor } from './summary-template-editor'
 import { CommentSummary } from './comment-summary'
@@ -170,7 +171,10 @@ function App() {
 
   const [transcribing, setTranscribing] = useState(false)
   const [asrSource, setAsrSource] = useState<Partial<SummaryInput>>({})
-  const [provider, setProvider] = useState<Settings>(settings)
+  const [provider, setProviderState] = useState<Settings>(settings)
+  const setProvider = (next: Settings) => {
+    setProviderState({ ...next, gptServiceTier: gptServiceTier(next) })
+  }
   const [study, setStudy] = useState<SavedStudy | null>(null)
   const [surface, setSurface] = useState<'home' | 'library'>('home')
   const surfaceRef = useRef(surface)
@@ -987,7 +991,7 @@ function App() {
       notify(kind === 'mindmap' ? '思维导图已生成' : '闪记卡已生成')
     }, token)
   }
-  const [codexCatalog, setCodexCatalog] = useState<Array<{id:string,label:string,efforts:string[],defaultEffort:string}>>([])
+  const [codexCatalog, setCodexCatalog] = useState<Array<{id:string,label:string,efforts:string[],defaultEffort:string,supportsFast:boolean}>>([])
   const loadCodex = async (select: boolean) => {
     const revision = providerRevision.current
     setCatalogBusy(true)
@@ -3276,7 +3280,7 @@ function App() {
 
                         <label>Codex 模型<select aria-label="Codex 模型" value={provider.model} onChange={e => {
                           const next=codexCatalog.find(row => row.id===e.target.value)
-                          setProvider({...provider,model:e.target.value,effort:defaultCodexEffort(next)})
+                          setProvider({...provider,model:e.target.value,effort:defaultCodexEffort(next),codexFast:next?.supportsFast && provider.codexFast})
                         }}>
                           <option value="">请选择模型</option>
                           {provider.model&&!selectedCodex&&<option value={provider.model}>{provider.model}</option>}
@@ -3287,6 +3291,15 @@ function App() {
                           <option value="">请选择档位</option>
                           {(selectedCodex?.efforts||[provider.effort||''].filter(Boolean)).map(level=><option key={level} value={level}>{level}</option>)}
                         </select></label>
+                        <label className="m-checkbox">
+                          <input type="checkbox" aria-label="Codex Fast" checked={provider.codexFast === true}
+                            disabled={selectedCodex?.supportsFast === false && !provider.codexFast}
+                            onChange={e => setProvider({ ...provider, codexFast: e.target.checked })} />
+                          本机 Codex 加速 · Fast
+                        </label>
+                        <p className="m-hint">{selectedCodex?.supportsFast === false
+                          ? '当前模型或本机代理不支持 Fast，可更新代理后刷新模型。'
+                          : 'Fast 可能消耗更多 Codex 额度。保存时会检查本机代理和模型。'}</p>
                         <div className="m-form-buttons">
                           <button className="m-primary" onClick={() => void saveSettings()} disabled={!provider.model||!provider.effort}>保存 Codex 设置</button>
                           <button onClick={test} disabled={providerTestBusy || settings.protocol!=='codex'}>测试已保存设置</button>
@@ -3300,6 +3313,18 @@ function App() {
                     {!gemini && <label>推理档位<select aria-label="推理档位" value={provider.effort || settings.effort || 'low'} onChange={e => setProvider({ ...provider, effort: e.target.value, sendReasoning: e.target.value !== 'none' })}>
                       {(gptEfforts(provider.model).length ? gptEfforts(provider.model) : provider.protocol === 'deepseek' || /api\.deepseek\.com/.test(provider.baseUrl) ? ['none', 'low', 'high', 'max'] : settings.supportedReasoningLevels || ['low', 'medium']).map(level => <option value={level} key={level}>{level === 'none' ? '关闭思考' : level}</option>)}
                     </select></label>}
+                    {supportsGptFast(provider) && (
+                      <label>
+                        GPT API 速度
+                        <select aria-label="GPT API 速度" value={gptServiceTier(provider)}
+                          onChange={e => setProvider({ ...provider, gptServiceTier: e.target.value as Settings['gptServiceTier'] })}>
+                          <option value="default">默认（不申请加速）</option>
+                          <option value="priority">Fast</option>
+                          <option value="ultrafast" disabled={!supportsGptUltrafast(provider)}>Ultra Fast</option>
+                        </select>
+                        <small>加速可能额外收费。Ultra Fast 需要支持该档位的模型和 Responses 接口。</small>
+                      </label>
+                    )}
                     <label>输出额度上限<input aria-label="输出额度上限" type="number" min="0" max={gemini?.outputLimit || 393216} step="1" value={provider.maxOutputTokens ?? settings.maxOutputTokens ?? 0} onChange={e => setProvider({ ...provider, maxOutputTokens: Number(e.target.value) })} /><small>0 使用当前功能的默认额度。非零值按所填额度请求，实际可用上限由供应商和模型决定。</small></label>
                     <p className="m-hint">{gemini ? 'Gemini 的思考程度在下方设置，不提供关闭思考。' : '档位按当前供应商显示，不会自动更换你选择的模型。DeepSeek 的 medium 兼容值按 high 使用。'}</p>
                     <button className="m-primary" onClick={() => void saveSettings()} disabled={providerBusy}>保存生成参数</button>
@@ -3386,7 +3411,7 @@ function App() {
                         <input
                           aria-label="接口根地址"
                           value={provider.baseUrl}
-                          onChange={(e) => setProvider({ ...provider, baseUrl: e.target.value })}
+                          onChange={(e) => setProvider({ ...provider, baseUrl: e.target.value, gptServiceTier: 'default' })}
                           autoCapitalize="none"
                           autoCorrect="off"
                           placeholder="https://供应商地址/v1"

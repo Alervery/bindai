@@ -35,6 +35,8 @@ export type Settings = {
   supportedReasoningLevels?: string[]
   hasKey?: boolean
   sendReasoning: boolean
+  gptServiceTier?: 'default' | 'priority' | 'ultrafast'
+  codexFast?: boolean
   savedProfiles?: Settings[]
   routeChoices?: Settings[]
   label?: string

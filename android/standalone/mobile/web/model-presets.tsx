@@ -29,6 +29,7 @@ export type ModelProfile = {
   model: string
   effort?: string
   sendReasoning: boolean
+  gptServiceTier?: 'default' | 'priority' | 'ultrafast'
   apiKey?: string
   hasKey?: boolean
   maxOutputTokens?: number
@@ -68,6 +69,7 @@ export function ModelPresetPicker({
       savedProfiles: value.savedProfiles,
       baseUrl: GPT_API_BASE,
       protocol: 'responses',
+      gptServiceTier: saved?.gptServiceTier || 'default',
       model: saved?.model && gptEfforts(saved.model).length ? saved.model : GPT_API_MODELS[0],
       apiKey: value.baseUrl === GPT_API_BASE ? value.apiKey || '' : '',
       effort: saved?.effort || 'medium',

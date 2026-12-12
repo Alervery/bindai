@@ -5,7 +5,25 @@ export function gptEfforts(model) {
     "low", "medium", "high", "xhigh", "max"
   ] : [];
 }
-export const MODEL_FIELDS = ["protocol", "baseUrl", "model", "apiKey", "effort", "sendReasoning", "maxOutputTokens"];
+const ultrafastModels = new Set(["gpt-6.1-sol", "gpt-6-astra", "gpt-6.2-sol", "gpt-6.2-astra"]);
+export function supportsGptFast({protocol, model, baseUrl}) {
+  if (protocol !== "responses" && protocol !== "chat") return false;
+  if (!GPT_API_MODELS.includes(model) && !ultrafastModels.has(model)) return false;
+  try {
+    return !["api.deepseek.com", "generativelanguage.googleapis.com", "api.anthropic.com"].includes(new URL(baseUrl).hostname);
+  } catch {
+    return false;
+  }
+}
+export function supportsGptUltrafast(profile) {
+  return profile.protocol === "responses" && ultrafastModels.has(profile.model) && supportsGptFast(profile);
+}
+export function gptServiceTier(profile) {
+  if (profile.gptServiceTier === "priority" && supportsGptFast(profile)) return "priority";
+  if (profile.gptServiceTier === "ultrafast" && supportsGptUltrafast(profile)) return "ultrafast";
+  return "default";
+}
+export const MODEL_FIELDS = ["protocol", "baseUrl", "model", "apiKey", "effort", "sendReasoning", "maxOutputTokens", "gptServiceTier"];
 export function modelProfile(config) {
   return Object.fromEntries(MODEL_FIELDS.filter(key => config?.[key] !== undefined).map(key => [key, config[key]]));
 }

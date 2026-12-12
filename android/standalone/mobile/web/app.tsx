@@ -1,6 +1,7 @@
 import { AppearanceProvider, useAppearance, CharacterImage, AppearanceSettings } from '../../../../mobile-src/shared/appearance'
 import { LocalSharingSettings } from './local-sharing'
 import { ModelPresetPicker, geminiPreset, gptEfforts, type ReasoningEffort } from './model-presets'
+import { gptServiceTier, supportsGptFast, supportsGptUltrafast } from '../../../../extension/gpt-api.js'
 import { SummaryTemplateEditor } from './summary-template-editor'
 import { SourcePlayer } from './source-player'
 import { CommentSummary } from './comment-summary'
@@ -3373,7 +3374,20 @@ function App() {
                     error={routeError} onSelect={(baseUrl, model) => void saveSettings(false, {baseUrl, model})} />}
                   <fieldset className="m-settings-page" hidden={settingsSection !== 'ai'} disabled={busy || providerBusy}>
                     <h3>总结模型接口与密钥</h3>
-                    <ModelPresetPicker value={provider} onChange={(next) => setProvider(next as Settings)} />
+                    <ModelPresetPicker value={provider}
+                      onChange={next => setProvider({ ...next, gptServiceTier: gptServiceTier(next) } as Settings)} />
+                    {supportsGptFast(provider) && (
+                      <label>
+                        GPT API 速度
+                        <select aria-label="GPT API 速度" value={gptServiceTier(provider)}
+                          onChange={e => setProvider({ ...provider, gptServiceTier: e.target.value as Settings['gptServiceTier'] })}>
+                          <option value="default">默认（不申请加速）</option>
+                          <option value="priority">Fast</option>
+                          <option value="ultrafast" disabled={!supportsGptUltrafast(provider)}>Ultra Fast</option>
+                        </select>
+                        <small>加速可能额外收费。Ultra Fast 需要支持该档位的模型和 Responses 接口。</small>
+                      </label>
+                    )}
                     <p className="m-provider-label">接口类型</p>
                     <details
                       className="m-provider-picker"
@@ -3421,6 +3435,7 @@ function App() {
                               const deep = [settings, ...(settings.savedProfiles || [])].find(p => p.baseUrl === deepBase)
                               setProvider({
                                 ...provider,
+                                gptServiceTier: 'default',
                                 protocol,
                                 apiKey: '',
                                 ...(protocol === 'deepseek'
@@ -3459,7 +3474,7 @@ function App() {
                         <input
                           aria-label="接口根地址"
                           value={provider.baseUrl}
-                          onChange={(e) => setProvider({ ...provider, baseUrl: e.target.value })}
+                          onChange={(e) => setProvider({ ...provider, baseUrl: e.target.value, gptServiceTier: 'default' })}
                           autoCapitalize="none"
                           autoCorrect="off"
                           placeholder="https://供应商地址/v1"
@@ -3486,7 +3501,10 @@ function App() {
                         <input
                           aria-label="模型名称"
                           value={provider.model}
-                          onChange={(e) => setProvider({ ...provider, model: e.target.value })}
+                          onChange={e => {
+                            const next = { ...provider, model: e.target.value }
+                            setProvider({ ...next, gptServiceTier: gptServiceTier(next) })
+                          }}
                           autoCapitalize="none"
                           autoCorrect="off"
                         />

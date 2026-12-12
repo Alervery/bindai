@@ -36,6 +36,7 @@ final class Vault {
     private static String profileKey(String base){return "profile:"+base;}
     static JSONObject publicProfile(JSONObject config)throws Exception{
         JSONObject safe=new JSONObject();for(String field:new String[]{"baseUrl","protocol","model","effort","sendReasoning","maxOutputTokens"})if(config.has(field))safe.put(field,config.get(field));
+        safe.put("gptServiceTier", ModelClient.gptServiceTier(config));
         return safe.put("hasKey",!config.optString("apiKey").trim().isEmpty());
     }
     JSONObject publicSettings() throws Exception {
@@ -56,6 +57,7 @@ final class Vault {
         String protocol=incoming.optString("protocol");if(!(protocol.equals("chat")||protocol.equals("responses")||protocol.equals("anthropic")||deepseek))throw new Exception("接口类型不正确");
         String effort=incoming.optString("effort","low");
         JSONObject config=new JSONObject().put("baseUrl",base).put("apiKey",secret).put("model",model).put("protocol",protocol).put("sendReasoning",!deepseek&&incoming.optBoolean("sendReasoning")).put("effort",effort);
+        config.put("gptServiceTier", ModelClient.gptServiceTier(base, protocol, model, incoming.optString("gptServiceTier")));
         ModelClient.validateEffort(config,effort);
         String gemini = ModelClient.geminiPreset(config);
         if (!gemini.isEmpty()) {
@@ -88,6 +90,7 @@ final class Vault {
             if(result.optString("effort").equals("none")&&!java.util.Arrays.asList("gpt-6.1-terra","gpt-6-luna").contains(model))result.put("effort","low");
         }else if(!model.equals(saved.optString("model")))throw new Exception("请选择已保存的模型");
         ModelClient.validateEffort(result,result.optString("effort","low"));
+        result.put("gptServiceTier", ModelClient.gptServiceTier(result));
         return result;
     }
     synchronized JSONObject select(JSONObject input)throws Exception{

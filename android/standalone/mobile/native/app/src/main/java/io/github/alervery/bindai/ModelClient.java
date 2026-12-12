@@ -57,6 +57,30 @@ final class ModelClient {
     static JSONObject requestConfig(JSONObject config,JSONObject input) throws Exception {JSONObject result=new JSONObject(config.toString());if(isDeepSeek(config)){result.put("deepseekThinking",input.optBoolean("deepseekThinking",false));int limit=input.optInt("maxOutputTokens",defaultBudget(result));if(limit<8192||limit>65536)throw new Exception("输出额度设置无效");result.put("maxOutputTokens",limit);}return result;}
     static boolean validEffort(String effort){return java.util.Arrays.asList("none","low","medium","high","xhigh","max").contains(effort);}
     static boolean gptModel(String model){return java.util.Arrays.asList("gpt-6.1-sol","gpt-6.1-terra","gpt-6-luna","gpt-6-astra").contains(model);}
+    private static boolean ultrafastModel(String model) {
+        return java.util.Arrays.asList("gpt-6.1-sol", "gpt-6-astra", "gpt-6.2-sol", "gpt-6.2-astra").contains(model);
+    }
+    private static boolean supportsGptFast(String base, String protocol, String model) {
+        if (!"responses".equals(protocol) && !"chat".equals(protocol)) return false;
+        if (!gptModel(model) && !ultrafastModel(model)) return false;
+        try {
+            String host = java.net.URI.create(base).getHost();
+            return host != null && !"api.deepseek.com".equalsIgnoreCase(host) &&
+                !"generativelanguage.googleapis.com".equalsIgnoreCase(host) && !"api.anthropic.com".equalsIgnoreCase(host);
+        } catch (IllegalArgumentException ignored) {
+            return false;
+        }
+    }
+    static String gptServiceTier(String base, String protocol, String model, String requested) {
+        if (!supportsGptFast(base, protocol, model)) return "default";
+        if ("priority".equals(requested)) return "priority";
+        if ("ultrafast".equals(requested) && "responses".equals(protocol) && ultrafastModel(model)) return "ultrafast";
+        return "default";
+    }
+    static String gptServiceTier(JSONObject config) {
+        return gptServiceTier(config.optString("baseUrl"), config.optString("protocol"),
+            config.optString("model"), config.optString("gptServiceTier"));
+    }
     static void validateEffort(JSONObject config,String effort)throws Exception{
         if(!validEffort(effort))throw new Exception("推理档位不正确");
         geminiEffort(config, effort);
@@ -68,6 +92,8 @@ final class ModelClient {
         validateEffort(config,effort);
         String protocol=config.getString("protocol");JSONArray messages=new JSONArray().put(new JSONObject().put("role","user").put("content",prompt));
         JSONObject body=new JSONObject().put("model",config.getString("model")).put("stream",false);
+        String tier = gptServiceTier(config);
+        if (!"default".equals(tier)) body.put("service_tier", tier);
         if(protocol.equals("responses")){body.put("input",messages).put("store",false);if(config.optBoolean("sendReasoning"))body.put("reasoning",new JSONObject().put("effort",effort));}
         else {body.put("messages",messages);if(protocol.equals("deepseek")){body.put("thinking",new JSONObject().put("type","disabled")).put("max_tokens",config.optInt("maxOutputTokens",defaultBudget(config)));}else if(protocol.equals("anthropic")){body.put("max_tokens",10000);if(config.optBoolean("sendReasoning"))body.put("output_config",new JSONObject().put("effort",effort));}else if(config.optBoolean("sendReasoning"))body.put("reasoning_effort",effort);}
         if(isDeepSeek(config)){boolean thinking=config.optBoolean("deepseekThinking");body.put("thinking",new JSONObject().put("type",thinking?"enabled":"disabled")).put("max_tokens",config.optInt("maxOutputTokens",defaultBudget(config)));body.remove("reasoning_effort");if(thinking)body.put("reasoning_effort",effort.equals("low")?"low":"high");}

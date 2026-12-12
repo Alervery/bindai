@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "绊代酱 · 视频总结",
   "short_name": "绊代酱",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "description": "点击图标打开绊代酱手机版总结界面，支持 B 站与 YouTube。",
   "minimum_chrome_version": "116",
   "icons": {

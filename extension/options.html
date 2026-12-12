@@ -69,6 +69,20 @@
           <label class="field">模型名称<input name="model" type="text" maxlength="180" placeholder="按服务商提供的模型名填写" autocomplete="off"></label>
         </div>
         <label class="field">模型 API 密钥<input name="apiKey" type="password" maxlength="4096" placeholder="本地保存，可在这里替换" autocomplete="new-password"></label>
+        <div id="gpt-speed" hidden>
+          <label class="field">GPT API 速度
+            <select name="gptServiceTier" aria-label="GPT API 速度">
+              <option value="default">默认（不申请加速）</option>
+              <option value="priority">Fast</option>
+              <option value="ultrafast">Ultra Fast</option>
+            </select>
+          </label>
+          <p class="note">加速可能额外收费。Ultra Fast 需要支持该档位的模型和 Responses 接口。</p>
+        </div>
+        <label class="toggle" id="codex-speed" hidden>
+          <input type="checkbox" name="codexFast" aria-label="Codex Fast">
+          <span>本机 Codex 加速 · Fast（可能消耗更多额度）</span>
+        </label>
         <details>
           <summary>模型推理设置</summary>
           <label class="toggle"><input type="checkbox" name="sendReasoning"><span>发送推理参数（仅限支持的模型）</span></label>

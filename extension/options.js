@@ -1,8 +1,8 @@
 import {THEME_KEY,SKIN_KEY,themeMode,skinMode,skinAsset} from "./appearance.js";
-import {archiveProfiles} from "./gpt-api.js";
+import {archiveProfiles,gptServiceTier,supportsGptFast,supportsGptUltrafast} from "./gpt-api.js";
 import {apiRouteLabel,savedApiRoutes,savedApiChoices,selectModelRoute,saveGeminiProfile,validatedProvider} from "./model-routes.js";
 import {GEMINI_API_BASE,GEMINI_API_MODELS,RETIRED_GEMINI_HINT,geminiModel,geminiEffortLabel,isGeminiBase,isRetiredGemini} from "./gemini-api.js";
-import {CODEX_ORIGIN} from "./codex-local.js";
+import {CODEX_ORIGIN,requireCodexFast} from "./codex-local.js";
 import {decodeMobileConfig,mapMobileSettings} from "./mobile-import.js";
 (() => {
   const B=globalThis.Bindai;
@@ -182,12 +182,26 @@ import {decodeMobileConfig,mapMobileSettings} from "./mobile-import.js";
     finally{checkBtn.disabled=false;}
   });
   const text=name=>String(form.elements[name].value||"").trim();
+  function updateSpeed(){
+    const profile={protocol:text("protocol"),baseUrl:text("baseUrl"),model:text("model"),gptServiceTier:text("gptServiceTier")};
+    document.getElementById("codex-speed").hidden=profile.protocol!=="codex";
+    document.getElementById("gpt-speed").hidden=!supportsGptFast(profile);
+    const select=form.elements.gptServiceTier;
+    select.querySelector('option[value="ultrafast"]').disabled=!supportsGptUltrafast(profile);
+    select.value=gptServiceTier(profile);
+  }
+  for(const field of ["protocol","model","baseUrl"])form.elements[field].addEventListener("input",()=>{
+    if(field==="baseUrl")form.elements.gptServiceTier.value="default";
+    updateSpeed();
+  });
   function message(value,error=false){status.textContent=value;status.classList.toggle("error",error);}
   function render(cfg) {
     for(const [k,v] of Object.entries(cfg))if(form.elements[k]){
       if(form.elements[k].type==="checkbox")form.elements[k].checked=Boolean(v);
       else form.elements[k].value=v;
     }
+    form.elements.gptServiceTier.value=gptServiceTier(cfg);
+    updateSpeed();
     renderAppearance(cfg);
   }
   save.disabled=true;
@@ -203,6 +217,7 @@ import {decodeMobileConfig,mapMobileSettings} from "./mobile-import.js";
         apiKey:text("apiKey"),extraPrompt:text("extraPrompt"),
         theme:themeMode(appearanceTheme.value),skin:appearanceSkin.checked?"catgirl":"original",
         sendReasoning:form.elements.sendReasoning.checked,effort:text("effort"),
+        gptServiceTier:text("gptServiceTier"),
         maxOutputTokens:Number(text("maxOutputTokens")||0),
         asrProvider:text("asrProvider"),asrEnabled:form.elements.asrEnabled.checked,
         asrBaseUrl:text("asrBaseUrl"),asrModel:text("asrModel"),asrKey:text("asrKey")
@@ -210,11 +225,13 @@ import {decodeMobileConfig,mapMobileSettings} from "./mobile-import.js";
       if(next.protocol==="codex"){
         if(current.protocol!=="codex")throw B.fail("settings","请在绊代酱弹窗 → 设置 → AI 设置选择 Codex 模型和档位。");
         for(const k of ["protocol","baseUrl","model","apiKey","sendReasoning","effort","maxOutputTokens","engine"])next[k]=current[k];
+        next.codexFast=form.elements.codexFast.checked;
       }
       if(current.directProvider)next.directProvider=current.directProvider;
       const origins=new Set();
       if(next.baseUrl)next.baseUrl=B.hostConfig(next.baseUrl).base;
       Object.assign(next,validatedProvider(next));
+      next.gptServiceTier=gptServiceTier(next);
       if(next.asrBaseUrl)next.asrBaseUrl=B.hostConfig(next.asrBaseUrl).base;
       if(next.apiKey&&next.apiKey===current.apiKey&&current.baseUrl&&new URL(current.baseUrl).origin!==new URL(next.baseUrl||current.baseUrl).origin)
         throw B.fail("settings","你改了模型服务域名。请同时替换或清空原密钥。");
@@ -242,6 +259,7 @@ import {decodeMobileConfig,mapMobileSettings} from "./mobile-import.js";
       // Call directly in this click turn; the browser asks only for the selected origins.
       const granted=origins.size?await chrome.permissions.request({origins:[...origins]}):true;
       if(!granted){message("没有授予服务访问权限，设置未保存。",true);return;}
+      if(next.protocol==="codex"&&next.codexFast)await requireCodexFast(next.model);
       next.providerProfiles=archiveProfiles(current,next);
       await chrome.storage.local.set({[key]:next});
       current=next;render(next);renderModelRoutes(next);renderGemini(next);message("设置已保存。");

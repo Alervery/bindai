@@ -8,8 +8,8 @@
   <p>
     <a href="#build-from-source"><img src="https://img.shields.io/badge/Node-24_tested-339933?logo=nodedotjs&amp;logoColor=white" alt="Build verified with Node 24" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="GPL-3.0 license" /></a>
-    <a href="https://github.com/Alervery/bindai/releases/latest"><img src="https://img.shields.io/badge/Edge-1.5.2-0078D7" alt="Edge 1.5.2" /></a>
-    <a href="https://github.com/Alervery/bindai/releases/latest"><img src="https://img.shields.io/badge/Android-1.1.2-3DDC84?logo=android&amp;logoColor=white" alt="Android 1.1.2" /></a>
+    <a href="https://github.com/Alervery/bindai/releases/latest"><img src="https://img.shields.io/badge/Edge-1.5.3-0078D7" alt="Edge 1.5.3" /></a>
+    <a href="https://github.com/Alervery/bindai/releases/latest"><img src="https://img.shields.io/badge/Android-1.1.3-3DDC84?logo=android&amp;logoColor=white" alt="Android 1.1.3" /></a>
     <a href="#data-and-privacy"><img src="https://img.shields.io/badge/storage-local_only-5B7893" alt="Local-only storage" /></a>
   </p>
   <p><a href="https://github.com/Alervery/bindai/releases/latest">Download the Edge extension and Android app</a> · <a href="#first-use">First use</a> · <a href="#supported-content-and-features">Supported content</a> · <a href="docs/embedded-showcase.en.md">Embedded UI showcase</a></p>
@@ -32,8 +32,8 @@ Choose the appropriate file from [Releases](https://github.com/Alervery/bindai/r
 
 | File | Purpose |
 | --- | --- |
-| `Bindai-Edge-1.5.2.zip` | Edge / Chrome: extract and load its `extension` directory |
-| `Bindai-Android-1.1.2.apk` | Standalone app for Android 8.0+ |
+| `Bindai-Edge-1.5.3.zip` | Edge / Chrome: extract and load its `extension` directory |
+| `Bindai-Android-1.1.3.apk` | Standalone app for Android 8.0+ |
 | `SHA256SUMS.txt` | Release-file integrity checksums |
 | GitHub-generated Source code | GPL source corresponding to that release |
 
@@ -65,6 +65,12 @@ Full AI summaries and Q&A require a configured model. Saved material can be read
 5. Results stay in the local learning library, where you can open, favorite, manage, and export them. Saved material remains readable offline; new AI summaries and Q&A need a network connection.
 
 **Upgrade:** install a newer APK signed with the same public release certificate over the existing app. Do not uninstall first. Release packages contain no application data.
+
+### Summary speed
+
+In the browser and Android apps, open the model button below the title and choose **GPT API speed** (GPT API 速度). The default keeps the provider’s settings. Fast is available for supported GPT models. Ultra Fast requires Responses and a supported model such as GPT-6.1 Sol or GPT-6 Astra. Save the speed separately from reasoning effort. Higher speeds may cost more.
+
+For local Codex, the browser extension has a separate Fast checkbox. Restart the bundled bridge after updating. Availability depends on the model catalog returned by your local Codex installation.
 
 ### Optional: share a learning library on the same phone
 

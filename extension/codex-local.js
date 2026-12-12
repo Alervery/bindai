@@ -21,13 +21,20 @@ async function post(path,data,signal){
   }
   return response;
 }
-export async function codexModels(){
-  const {models}=await (await post("/models",{})).json();
+export async function codexModels(signal){
+  const {models,fastSupported}=await (await post("/models",{},signal)).json();
   if(!Array.isArray(models)||!models.length)throw B.fail("codex_request","没有读到本机可选模型。");
-  return models;
+  return models.map(row=>({...row,supportsFast:fastSupported===true&&row.supportsFast===true}));
+}
+export async function requireCodexFast(model,signal){
+  const selected=(await codexModels(signal)).find(row=>row.id===model);
+  if(!selected?.supportsFast)
+    throw B.fail("codex_request","本机 Codex 代理或所选模型不支持 Fast。请更新代理或关闭 Fast。");
 }
 export async function invokeCodex(config,system,user,signal,onDelta){
-  const res=await post("/summarize",{model:config.model,effort:config.effort,prompt:system+"\n\n"+user},signal);
+  const fast=config.codexFast===true;
+  if(fast)await requireCodexFast(config.model,signal);
+  const res=await post("/summarize",{model:config.model,effort:config.effort,fast,prompt:system+"\n\n"+user},signal);
   const reader=res.body.getReader(), decoder=new TextDecoder();
   let buf="",answer="",completed=false;
   function take(line){
@@ -42,6 +49,8 @@ export async function invokeCodex(config,system,user,signal,onDelta){
     if(d.type==="response.completed"){
       if(d.response?.model!==config.model||d.response?.reasoning?.effort!==config.effort)
         throw B.fail("codex_mismatch","Codex 实际模型或档位与所选不符，未保存总结。");
+      if(fast&&d.response.service_tier!=="priority")
+        throw B.fail("codex_mismatch","本机 Codex 未确认本次使用 Fast，未保存总结。");
       completed=true;
     }
   }

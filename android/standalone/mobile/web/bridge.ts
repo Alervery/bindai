@@ -30,6 +30,7 @@ export type Settings = {
   apiKey?: string
   hasKey?: boolean
   sendReasoning: boolean
+  gptServiceTier?: 'default' | 'priority' | 'ultrafast'
   effort?: string
   savedProfiles?: Settings[]
 }

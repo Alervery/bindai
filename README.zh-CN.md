@@ -8,8 +8,8 @@
   <p>
     <a href="#从源码构建"><img src="https://img.shields.io/badge/Node-24_tested-339933?logo=nodedotjs&amp;logoColor=white" alt="使用 Node 24 构建验证" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="GPL-3.0 许可证" /></a>
-    <a href="https://github.com/Alervery/bindai/releases/latest"><img src="https://img.shields.io/badge/Edge-1.5.2-0078D7" alt="Edge 1.5.2" /></a>
-    <a href="https://github.com/Alervery/bindai/releases/latest"><img src="https://img.shields.io/badge/Android-1.1.2-3DDC84?logo=android&amp;logoColor=white" alt="Android 1.1.2" /></a>
+    <a href="https://github.com/Alervery/bindai/releases/latest"><img src="https://img.shields.io/badge/Edge-1.5.3-0078D7" alt="Edge 1.5.3" /></a>
+    <a href="https://github.com/Alervery/bindai/releases/latest"><img src="https://img.shields.io/badge/Android-1.1.3-3DDC84?logo=android&amp;logoColor=white" alt="Android 1.1.3" /></a>
     <a href="#数据与隐私"><img src="https://img.shields.io/badge/storage-local_only-5B7893" alt="仅本地存储" /></a>
   </p>
   <p><a href="https://github.com/Alervery/bindai/releases/latest">下载 Edge 扩展与 Android App</a> · <a href="#第一次使用">第一次使用</a> · <a href="#支持范围">支持范围</a> · <a href="docs/embedded-showcase.md">嵌入版展示</a></p>
@@ -32,8 +32,8 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| `Bindai-Edge-1.5.2.zip` | Edge / Chrome，解压后加载其中的 `extension` 目录 |
-| `Bindai-Android-1.1.2.apk` | Android 8.0 及以上的独立 App |
+| `Bindai-Edge-1.5.3.zip` | Edge / Chrome，解压后加载其中的 `extension` 目录 |
+| `Bindai-Android-1.1.3.apk` | Android 8.0 及以上的独立 App |
 | `SHA256SUMS.txt` | 发布文件的完整性校验值 |
 | GitHub 自动生成的 Source code | 与该发布版本对应的 GPL 源码 |
 
@@ -63,6 +63,12 @@
 5. 学习结果保存在本机学习库，可打开、收藏、管理和导出。断网仍可阅读已保存的资料；新的 AI 总结与问答需要网络。
 
 **升级**：下载同一公开发布证书签名的新版 APK，直接覆盖安装即可。不要卸载旧版再安装；应用数据不会随发布包提供。
+
+### 总结速度
+
+浏览器和 Android 都可以从标题下方的模型按钮进入「GPT API 速度」。默认沿用服务商配置。Fast 可用于支持的 GPT 模型。Ultra Fast 需使用 Responses 接口以及支持该档位的模型，例如 GPT-6.1 Sol 或 GPT-6 Astra。选择速度后保存，思考档位可单独调整。加速可能增加费用。
+
+浏览器使用本机 Codex 时，可单独勾选 Fast。更新后重启随包提供的本机服务。模型和账号的可用档位以本机 Codex 返回的列表为准。
 
 ### 可选：同一台手机上的学习库共享
 

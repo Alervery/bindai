@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "standalone": {
-    "versionName": "1.1.2",
-    "versionCode": 3,
-    "sha256": "ff9362b7116ce8da52db8cc75143ebe774d5d97b3630ffa2bf236519c65483bb"
+    "versionName": "1.1.3",
+    "versionCode": 4,
+    "sha256": "a37ad63b926a35288cb5d8a8ba2be95344a8585b0a979f5fa91d9f659f298e70"
   },
   "releaseUrl": "https://github.com/Alervery/bindai/releases/latest"
 }

@@ -5,6 +5,30 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public final class ProviderSwitchTest {
+    @Test public void gptSpeedIsOptInAndLimitedToSupportedModelsAndProtocols() throws Exception {
+        String base = "https://api.openai.com/v1";
+        JSONObject saved = new JSONObject().put("baseUrl", base).put("model", "gpt-6.1-sol")
+            .put("apiKey", "fixture").put("protocol", "responses").put("effort", "low");
+        assertFalse(ModelClient.body(saved, "probe", "low").has("service_tier"));
+        for (String tier : new String[]{"priority", "ultrafast"}) {
+            saved.put("gptServiceTier", tier);
+            JSONObject routed = Vault.route(saved, base, "gpt-6-astra");
+            assertEquals(tier, Vault.publicProfile(routed).getString("gptServiceTier"));
+            assertEquals(tier, ModelClient.body(routed, "probe", "low").getString("service_tier"));
+        }
+        JSONObject luna = Vault.route(saved, base, "gpt-6-luna");
+        assertEquals("default", luna.getString("gptServiceTier"));
+        assertFalse(ModelClient.body(luna, "probe", "low").has("service_tier"));
+        saved.put("baseUrl", "https://gateway.example/v1").put("protocol", "chat");
+        assertFalse(ModelClient.body(saved, "probe", "low").has("service_tier"));
+        saved.put("gptServiceTier", "priority");
+        assertEquals("priority", ModelClient.body(saved, "probe", "low").getString("service_tier"));
+        saved.put("model", "other-model");
+        assertFalse(ModelClient.body(saved, "probe", "low").has("service_tier"));
+        saved.put("model", "gpt-6.1-sol").put("baseUrl", ModelClient.DEEPSEEK_BASE);
+        assertFalse(ModelClient.body(saved, "probe", "low").has("service_tier"));
+    }
+
     @Test public void fourGptModelsShareOnlyTheirSavedOfficialKeyAndRetainReasoning() throws Exception {
         String base="https://api.openai.com/v1";
         JSONObject stored=new JSONObject().put("baseUrl",base).put("protocol","responses").put("model","gpt-6.1-sol")

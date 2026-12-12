@@ -1,11 +1,11 @@
 import {themeMode,skinMode} from "./appearance.js";
-import {gptEfforts,archiveProfiles} from "./gpt-api.js";
+import {gptEfforts,archiveProfiles,gptServiceTier} from "./gpt-api.js";
 import {apiRouteLabel,savedApiRoutes,savedApiChoices,selectModelRoute,saveGeminiProfile,validatedProvider} from "./model-routes.js";
 import {geminiModel,isGeminiBase} from "./gemini-api.js";
 import {ALIYUN_QUOTA_URL,isOfficialDeepSeek,parseDeepSeekBalance} from "./provider-account.js";
 import {PINNED_URL,pagePinStatus,setPagePin,trustedPinnedFrame} from "./page-pins.js";
 import "./shared.js";
-import {CODEX_BASE,codexModels} from "./codex-local.js";
+import {CODEX_BASE,codexModels,requireCodexFast} from "./codex-local.js";
 import {readBilibili,readYoutube} from "./sources.js";
 import {infer,transcribeAudio} from "./model.js";
 import {downloadBiliAudio} from "./bili-audio.js";
@@ -35,6 +35,7 @@ function validId(s){return typeof s==="string"&&/^[A-Za-z0-9:_-]{1,160}$/.test(s
 function routeView(p){
   return {baseUrl:p.baseUrl,protocol:p.protocol,model:p.model,label:apiRouteLabel(p),effort:p.effort,
     maxOutputTokens:p.maxOutputTokens,sendReasoning:!!p.sendReasoning,hasKey:!!p.apiKey,
+    gptServiceTier:gptServiceTier(p),
     ...(p.disabled?{disabled:true,reason:p.reason}:{})};
 }
 function publicSettings(cfg){
@@ -45,6 +46,7 @@ function publicSettings(cfg){
   return {baseUrl:cfg.baseUrl||"",protocol:deep&&cfg.protocol==="chat"?"deepseek":cfg.protocol||"chat",
     model:cfg.model||"",hasKey:Boolean(cfg.model&&(cfg.apiKey||local||cfg.protocol==="codex")),effort:cfg.effort||"none",
     sendReasoning:!!cfg.sendReasoning,maxOutputTokens:cfg.maxOutputTokens||undefined,
+    gptServiceTier:gptServiceTier(cfg),codexFast:cfg.codexFast===true,
     savedProfiles:savedApiRoutes(cfg).filter(p=>p.baseUrl!==cfg.baseUrl).map(routeView),
     routeChoices:savedApiChoices(cfg).map(routeView),
     supportedReasoningLevels:gemini?.efforts??(gptEfforts(cfg.model).length?gptEfforts(cfg.model):deep?["none","low","high","max"]:["none","low","medium","high"])};
@@ -263,7 +265,7 @@ export function installMobileBridge(host){
       if(method==="directProvider"){
         const cfg=await host.settings();
         const editor=cfg.directProvider||{protocol:"deepseek",baseUrl:"https://api.deepseek.com",model:"deepseek-flash"};
-        return {...publicSettings(editor),savedProfiles:publicSettings(cfg).savedProfiles};
+        return {...publicSettings(editor),codexFast:cfg.codexFast===true,savedProfiles:publicSettings(cfg).savedProfiles};
       }
       if(method==="cloudAsrStatus")return publicCloud(await host.settings());
       if(method==="settings"||method==="cloudAsrSettings"){
@@ -273,7 +275,9 @@ export function installMobileBridge(host){
           const unchanged=cfg.protocol==="codex"&&cfg.model===args.model&&cfg.effort===args.effort;
           if(!unchanged&&!selected?.efforts.includes(args.effort))
             throw problem("DENIED","请刷新可选模型，再从目录选择模型和档位。");
-          Object.assign(next,selectModelRoute(cfg,{kind:"codex"}),{protocol:"codex",baseUrl:CODEX_BASE,
+          const codexFast=args.codexFast===true;
+          if(codexFast)await requireCodexFast(args.model);
+          Object.assign(next,selectModelRoute(cfg,{kind:"codex"}),{protocol:"codex",baseUrl:CODEX_BASE,codexFast,
             model:args.model,effort:args.effort,codexPreference:{model:args.model,effort:args.effort}});
           await chrome.storage.local.set({[CONFIG]:next});
           return publicSettings(next);
@@ -300,6 +304,7 @@ export function installMobileBridge(host){
             maxOutputTokens:Number.isSafeInteger(args.maxOutputTokens)&&args.maxOutputTokens>0&&args.maxOutputTokens<=1000000?args.maxOutputTokens:0});
           if(next.sendReasoning&&gptEfforts(next.model).length&&!gptEfforts(next.model).includes(next.effort))throw problem("DENIED","当前模型不支持此思考程度。");
           Object.assign(next,validatedProvider(next));
+          next.gptServiceTier=gptServiceTier({...next,gptServiceTier:args.gptServiceTier});
           next.providerProfiles=archiveProfiles(cfg,next);
         }else{
           if(!["custom","groq","dashscope","deepgram","elevenlabs"].includes(args.provider))throw problem("DENIED","浏览器不支持该转写协议。");

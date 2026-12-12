@@ -7,6 +7,7 @@
     engine: "auto", protocol: "chat", baseUrl: "", model: "",
     apiKey: "", extraPrompt: "", theme: "light", skin: "catgirl",
     sendReasoning: true, effort: "low", maxOutputTokens: 0,
+    gptServiceTier: "default", codexFast: false,
     asrProvider: "custom", asrEnabled: true, asrBaseUrl: "", asrModel: "whisper-1", asrKey: ""
   });
   function fail(code, message) {
